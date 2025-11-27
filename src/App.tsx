@@ -1,11 +1,16 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Note } from "./types";
 import NoteList from "./components/NoteList";
 import AddNote from "./components/AddNote";
+import { loadNotes } from "./utils/storage";
 
 function App() {
-  const [notes, setNotes] = useState<Note[]>([]);
+  const [notes, setNotes] = useState<Note[]>(loadNotes);
   const [input, setInput] = useState("");
+
+  useEffect(() => {
+    saveNotes();
+  }, [notes]);
 
   const addNote = () => {
     if (!input.trim()) return;
