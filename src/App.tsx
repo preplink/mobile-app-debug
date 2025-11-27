@@ -6,24 +6,10 @@ import { loadNotes } from "./utils/storage";
 
 function App() {
   const [notes, setNotes] = useState<Note[]>(loadNotes);
-  const [input, setInput] = useState("");
 
   useEffect(() => {
     saveNotes();
   }, [notes]);
-
-  const addNote = () => {
-    if (!input.trim()) return;
-
-    const newNote: Note = {
-      id: Date.now().toString(),
-      text: input,
-      createdAt: new Date(), // 🐛 BUG 2: Type mismatch - interface expects string
-    };
-
-    setNotes([...notes, newNote]);
-    setInput("");
-  };
 
   /* BUG 4: State Management - Wrong deletion logic */
   const deleteNote = (id: string) => {
@@ -41,7 +27,7 @@ function App() {
     <div className="app">
       <h1>Quick Notes</h1>
 
-      <AddNote input={input} setInput={setInput} onAdd={addNote} />
+      <AddNote notes={notes} setNotes={setNotes} />
 
       {/* BUG 1: Performance - NoteList re-renders on every input change */}
       <NoteList notes={notes} onDelete={deleteNote} />
