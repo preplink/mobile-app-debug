@@ -46,7 +46,8 @@ h1 {
 
 /* BUG 3: UI Bug - Using 100vh breaks on mobile */
 .note-list {
-  min-height: 100vh; /* 🐛 This causes issues on mobile browsers */
+  /* min-height: 100vh; */ /* 🐛 This causes issues on mobile browsers */
+  flex: 1;
   background: white;
   border-radius: 8px;
   padding: 20px;
