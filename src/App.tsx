@@ -2,35 +2,40 @@ import { useEffect, useState } from "react";
 import { Note } from "./types";
 import NoteList from "./components/NoteList";
 import AddNote from "./components/AddNote";
-import { loadNotes } from "./utils/storage";
+import { loadNotes, saveNotes } from "./utils/storage";
+import SearchBar from "./components/SearchBar";
+import { Capacitor } from "@capacitor/core";
 
 function App() {
-  const [notes, setNotes] = useState<Note[]>(loadNotes);
+  const [notes, setNotes] = useState<Note[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
-    saveNotes();
+    loadNotes().then(setNotes);
+  }, []);
+
+  useEffect(() => {
+    saveNotes(notes);
   }, [notes]);
 
-  /* BUG 4: State Management - Wrong deletion logic */
   const deleteNote = (id: string) => {
-    // 🐛 This deletes by index, not by id!
     setNotes((prev) => prev.filter((note) => note.id !== id));
   };
 
-  /* BUG 5: Storage - Not actually persisting to localStorage */
-  const saveNotes = () => {
-    // 🐛 This function is never called!
-    localStorage.setItem("notes", JSON.stringify(notes));
-  };
+  const filteredNotes = notes.filter((note) =>
+    note.text.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const isMobile =
+    Capacitor.getPlatform() === "ios" || Capacitor.getPlatform() === "android";
 
   return (
     <div className="app">
-      <h1>Quick Notes</h1>
+      <h1 className={`${isMobile ? "header-text" : ""}`}>Quick Notes</h1>
 
       <AddNote notes={notes} setNotes={setNotes} />
-
-      {/* BUG 1: Performance - NoteList re-renders on every input change */}
-      <NoteList notes={notes} onDelete={deleteNote} />
+      <SearchBar searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
+      <NoteList notes={filteredNotes} onDelete={deleteNote} />
     </div>
   );
 }

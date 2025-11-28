@@ -44,9 +44,7 @@ h1 {
   font-weight: 500;
 }
 
-/* BUG 3: UI Bug - Using 100vh breaks on mobile */
 .note-list {
-  /* min-height: 100vh; */ /* 🐛 This causes issues on mobile browsers */
   flex: 1;
   background: white;
   border-radius: 8px;
@@ -85,4 +83,37 @@ h1 {
   border-radius: 4px;
   cursor: pointer;
   font-size: 12px;
+}
+
+.search-bar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.search-bar input {
+  flex: 1;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 16px;
+  background: white;
+}
+
+.search-bar .clear-btn {
+  padding: 12px 24px;
+  background: #6c757d;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.search-bar .clear-btn:hover {
+  background: #5a6268;
+}
+
+.header-text {
+  padding-top: 20px;
 }
