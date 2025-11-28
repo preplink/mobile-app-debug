@@ -1,54 +1,43 @@
-import { useState } from 'react';
-import { Note } from './types';
-import NoteList from './components/NoteList';
-import AddNote from './components/AddNote';
+import { useEffect, useState } from "react";
+import { Note } from "./types";
+import NoteList from "./components/NoteList";
+import AddNote from "./components/AddNote";
+import { loadNotes, saveNotes } from "./utils/storage";
+import SearchBar from "./components/SearchBar";
+import { Capacitor } from "@capacitor/core";
 
 function App() {
-    const [notes, setNotes] = useState<Note[]>([]);
-    const [input, setInput] = useState('');
+  const [notes, setNotes] = useState<Note[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
 
-    const addNote = () => {
-        if (!input.trim()) return;
+  useEffect(() => {
+    loadNotes().then(setNotes);
+  }, []);
 
-        const newNote: Note = {
-            id: Date.now().toString(),
-            text: input,
-            createdAt: new Date(), // 🐛 BUG 2: Type mismatch - interface expects string
-        };
+  useEffect(() => {
+    saveNotes(notes);
+  }, [notes]);
 
-        setNotes([...notes, newNote]);
-        setInput('');
-    };
+  const deleteNote = (id: string) => {
+    setNotes((prev) => prev.filter((note) => note.id !== id));
+  };
 
-    /* BUG 4: State Management - Wrong deletion logic */
-    const deleteNote = (id: string) => {
-        // 🐛 This deletes by index, not by id!
-        setNotes(notes.filter((_, index) => index.toString() !== id));
-    };
+  const filteredNotes = notes.filter((note) =>
+    note.text.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
-    /* BUG 5: Storage - Not actually persisting to localStorage */
-    const saveNotes = () => {
-        // 🐛 This function is never called!
-        localStorage.setItem('notes', JSON.stringify(notes));
-    };
+  const isMobile =
+    Capacitor.getPlatform() === "ios" || Capacitor.getPlatform() === "android";
 
-    return (
-        <div className="app">
-            <h1>Quick Notes</h1>
+  return (
+    <div className="app">
+      <h1 className={`${isMobile ? "header-text" : ""}`}>Quick Notes</h1>
 
-            <AddNote
-                input={input}
-                setInput={setInput}
-                onAdd={addNote}
-            />
-
-            {/* BUG 1: Performance - NoteList re-renders on every input change */}
-            <NoteList
-                notes={notes}
-                onDelete={deleteNote}
-            />
-        </div>
-    );
+      <AddNote notes={notes} setNotes={setNotes} />
+      <SearchBar searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
+      <NoteList notes={filteredNotes} onDelete={deleteNote} />
+    </div>
+  );
 }
 
 export default App;
